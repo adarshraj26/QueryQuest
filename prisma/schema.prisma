@@ -1,0 +1,618 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum SqlEngineType {
+  POSTGRESQL
+  MYSQL
+}
+
+enum EngineSupport {
+  BOTH
+  POSTGRESQL
+  MYSQL
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+  EXPERT
+}
+
+enum QuestionType {
+  WRITE_SQL
+  PREDICT_OUTPUT
+  DEBUG_SQL
+  MULTIPLE_CHOICE
+  COMPLETE_QUERY
+  BUSINESS_CASE
+}
+
+enum MysteryStatus {
+  IN_PROGRESS
+  SOLVED
+}
+
+enum BookmarkTargetType {
+  CHALLENGE
+  LESSON
+  PROJECT
+  MYSTERY
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  RESOLVED
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  name               String?
+  email              String    @unique
+  emailVerified      DateTime?
+  image              String?
+  passwordHash       String?
+  role               UserRole  @default(USER)
+  resetToken         String?   @unique
+  resetTokenExpires  DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  accounts           Account[]
+  sessions           Session[]
+  profile            UserProfile?
+  lessonProgress     LessonProgress[]
+  challengeAttempts  ChallengeAttempt[]
+  mysteryProgress    MysteryProgress[]
+  projectProgress    ProjectProgress[]
+  achievements       UserAchievement[]
+  xpTransactions     XPTransaction[]
+  streak             UserStreak?
+  savedQueries       SavedQuery[]
+  bookmarks          Bookmark[]
+  activities         UserActivity[]
+  questionReports    QuestionReport[]
+  mistakeStats       UserMistakeStat[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model UserProfile {
+  id                   String        @id @default(cuid())
+  userId               String        @unique
+  username             String?       @unique
+  bio                  String?
+  preferredEngine      SqlEngineType @default(POSTGRESQL)
+  timezone             String        @default("UTC")
+  currentLevel         Int           @default(1)
+  totalXp              Int           @default(0)
+  pgXp                 Int           @default(0)
+  mysqlXp              Int           @default(0)
+  totalPracticeSeconds Int           @default(0)
+  lastLessonId         String?
+  editorFontSize       Int           @default(14)
+  showLeaderboard      Boolean       @default(true)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Dataset {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  name           String
+  description    String   @db.Text
+  category       String
+  pgSchemaSql    String   @db.Text
+  pgSeedSql      String   @db.Text
+  mysqlSchemaSql String   @db.Text
+  mysqlSeedSql   String   @db.Text
+  isPublic       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  tables       DatasetTable[]
+  lessons      SQLLesson[]
+  challenges   Challenge[]
+  mysteryCases MysteryCase[]
+  projects     Project[]
+
+  @@index([slug])
+  @@index([category])
+}
+
+model DatasetTable {
+  id              String   @id @default(cuid())
+  datasetId       String
+  name            String
+  description     String
+  rowCount        Int      @default(0)
+  columnsJson     Json
+  foreignKeysJson Json
+  sampleRowsJson  Json
+  createdAt       DateTime @default(now())
+
+  dataset Dataset @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+
+  @@unique([datasetId, name])
+  @@index([datasetId])
+}
+
+model SQLModule {
+  id                  String   @id @default(cuid())
+  slug                String   @unique
+  orderIndex          Int
+  title               String
+  description         String   @db.Text
+  icon                String   @default("Database")
+  isDialectComparison Boolean  @default(false)
+  estimatedMinutes    Int      @default(45)
+  isPublished         Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  lessons SQLLesson[]
+
+  @@index([orderIndex])
+}
+
+model SQLLesson {
+  id                      String        @id @default(cuid())
+  moduleId                String
+  slug                    String        @unique
+  orderIndex              Int
+  title                   String
+  summary                 String
+  explanationMd           String        @db.Text
+  syntaxExamplesJson      Json
+  interactiveSqlPg        String        @db.Text
+  interactiveSqlMysql     String        @db.Text
+  guidedExercisesJson     Json
+  assessmentQuestionsJson Json
+  animationPresetJson     Json?
+  supportedEngines        EngineSupport @default(BOTH)
+  isFreePreview           Boolean       @default(false)
+  isPublished             Boolean       @default(true)
+  datasetId               String
+  xpReward                Int           @default(15)
+  estimatedMinutes        Int           @default(10)
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+
+  module   SQLModule        @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  dataset  Dataset          @relation(fields: [datasetId], references: [id])
+  progress LessonProgress[]
+
+  @@index([moduleId, orderIndex])
+}
+
+model LessonProgress {
+  id            String    @id @default(cuid())
+  userId        String
+  lessonId      String
+  completed     Boolean   @default(false)
+  exerciseScore Int       @default(0)
+  quizPassed    Boolean   @default(false)
+  lastVisitedAt DateTime  @default(now())
+  completedAt   DateTime?
+  notes         String?   @db.Text
+
+  user   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson SQLLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@index([lessonId])
+}
+
+model Challenge {
+  id                      String        @id @default(cuid())
+  slug                    String        @unique
+  title                   String
+  description             String        @db.Text
+  difficulty              Difficulty
+  questionType            QuestionType
+  supportedEngines        EngineSupport @default(BOTH)
+  topicTags               String[]
+  datasetId               String
+  starterSqlPg            String?       @db.Text
+  starterSqlMysql         String?       @db.Text
+  brokenSqlPg             String?       @db.Text
+  brokenSqlMysql          String?       @db.Text
+  predictPromptSql        String?       @db.Text
+  choicesJson             Json?
+  expectedAnswerJson      Json?
+  expectedColumnsJson     Json?
+  requireOrder            Boolean       @default(false)
+  solutionSqlPg           String?       @db.Text
+  solutionSqlMysql        String?       @db.Text
+  alternativeApproachesJson Json?
+  explanationMd           String        @db.Text
+  hintsJson               Json
+  xpReward                Int           @default(10)
+  estimatedMinutes        Int           @default(5)
+  isDailyEligible         Boolean       @default(true)
+  isInterview             Boolean       @default(false)
+  companyTag              String?
+  interviewCategory       String?
+  popularity              Int           @default(0)
+  isPublished             Boolean       @default(true)
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+
+  dataset         Dataset             @relation(fields: [datasetId], references: [id])
+  testCases       ChallengeTestCase[]
+  attempts        ChallengeAttempt[]
+  dailySchedules  DailyChallenge[]
+  questionReports QuestionReport[]
+
+  @@index([difficulty])
+  @@index([questionType])
+  @@index([supportedEngines])
+  @@index([isInterview])
+}
+
+model ChallengeTestCase {
+  id                  String        @id @default(cuid())
+  challengeId         String
+  orderIndex          Int           @default(0)
+  isHidden            Boolean       @default(true)
+  engine              EngineSupport @default(BOTH)
+  description         String
+  setupSqlPg          String?       @db.Text
+  setupSqlMysql       String?       @db.Text
+  expectedColumnsJson Json
+  expectedRowsJson    Json
+  createdAt           DateTime      @default(now())
+
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@index([challengeId, orderIndex])
+}
+
+model ChallengeAttempt {
+  id                  String        @id @default(cuid())
+  userId              String
+  challengeId         String
+  engine              SqlEngineType @default(POSTGRESQL)
+  submittedSql        String?       @db.Text
+  submittedAnswerJson Json?
+  isCorrect           Boolean
+  feedbackMsg         String?       @db.Text
+  mistakeCategory     String?
+  hintsUsed           Int           @default(0)
+  timeSpentSeconds    Int           @default(0)
+  executionTimeMs     Int?
+  createdAt           DateTime      @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, challengeId, isCorrect])
+  @@index([challengeId])
+}
+
+model DailyChallenge {
+  id          String   @id @default(cuid())
+  dateKey     String   @unique
+  challengeId String
+  bonusXp     Int      @default(40)
+  createdAt   DateTime @default(now())
+
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+}
+
+model MysteryCase {
+  id                  String        @id @default(cuid())
+  slug                String        @unique
+  caseNumber          Int           @unique
+  title               String
+  subtitle            String
+  difficulty          Difficulty
+  minRank             String        @default("Rookie Detective")
+  storyIntroMd        String        @db.Text
+  briefingMd          String        @db.Text
+  objectivesJson      Json
+  suspectsJson        Json
+  datasetId           String
+  supportedEngines    EngineSupport @default(BOTH)
+  finalQuestionPrompt String        @db.Text
+  expectedCulprit     String
+  expectedEvidenceKey String?
+  hintsJson           Json
+  solutionExplanation String        @db.Text
+  xpReward            Int           @default(100)
+  estimatedMinutes    Int           @default(25)
+  isPublished         Boolean       @default(true)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  dataset  Dataset           @relation(fields: [datasetId], references: [id])
+  clues    MysteryClue[]
+  progress MysteryProgress[]
+
+  @@index([caseNumber])
+}
+
+model MysteryClue {
+  id            String   @id @default(cuid())
+  mysteryCaseId String
+  orderIndex    Int
+  title         String
+  description   String
+  matchKeywords String[]
+  clueText      String   @db.Text
+  isStarter     Boolean  @default(false)
+
+  mysteryCase MysteryCase @relation(fields: [mysteryCaseId], references: [id], onDelete: Cascade)
+
+  @@index([mysteryCaseId, orderIndex])
+}
+
+model MysteryProgress {
+  id              String        @id @default(cuid())
+  userId          String
+  mysteryCaseId   String
+  status          MysteryStatus @default(IN_PROGRESS)
+  unlockedClueIds String[]
+  journalNotes    String?       @db.Text
+  hintsUsed       Int           @default(0)
+  attemptsCount   Int           @default(0)
+  startedAt       DateTime      @default(now())
+  solvedAt        DateTime?
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mysteryCase MysteryCase @relation(fields: [mysteryCaseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mysteryCaseId])
+  @@index([userId])
+}
+
+model Project {
+  id               String        @id @default(cuid())
+  slug             String        @unique
+  orderIndex       Int
+  title            String
+  domain           String
+  description      String        @db.Text
+  backgroundMd     String        @db.Text
+  difficulty       Difficulty
+  datasetId        String
+  supportedEngines EngineSupport @default(BOTH)
+  xpReward         Int           @default(150)
+  estimatedMinutes Int           @default(45)
+  isPublished      Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  dataset  Dataset           @relation(fields: [datasetId], references: [id])
+  tasks    ProjectTask[]
+  progress ProjectProgress[]
+
+  @@index([orderIndex])
+}
+
+model ProjectTask {
+  id                   String     @id @default(cuid())
+  projectId            String
+  orderIndex           Int
+  title                String
+  promptMd             String     @db.Text
+  difficulty           Difficulty
+  starterSqlPg         String?    @db.Text
+  starterSqlMysql      String?    @db.Text
+  solutionSqlPg        String     @db.Text
+  solutionSqlMysql     String     @db.Text
+  expectedColumnsJson  Json
+  expectedRowsJson     Json
+  requireOrder         Boolean    @default(false)
+  hintsJson            Json
+  explanationMd        String     @db.Text
+  xpReward             Int        @default(15)
+  isAssessment         Boolean    @default(false)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, orderIndex])
+}
+
+model ProjectProgress {
+  id               String    @id @default(cuid())
+  userId           String
+  projectId        String
+  completedTaskIds String[]
+  assessmentScore  Int?
+  completedAt      DateTime?
+  updatedAt        DateTime  @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, projectId])
+  @@index([userId])
+}
+
+model Achievement {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  description     String
+  icon            String
+  category        String
+  conditionType   String
+  conditionTarget Int
+  xpBonus         Int      @default(25)
+  createdAt       DateTime @default(now())
+
+  userAchievements UserAchievement[]
+}
+
+model UserAchievement {
+  id            String   @id @default(cuid())
+  userId        String
+  achievementId String
+  unlockedAt    DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+  @@index([userId])
+}
+
+model XPTransaction {
+  id          String        @id @default(cuid())
+  userId      String
+  amount      Int
+  engine      SqlEngineType?
+  sourceType  String
+  sourceId    String
+  description String
+  createdAt   DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sourceType, sourceId])
+  @@index([userId, createdAt])
+}
+
+model UserStreak {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  currentStreak  Int      @default(0)
+  longestStreak  Int      @default(0)
+  lastActiveDate String?
+  timezone       String   @default("UTC")
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SavedQuery {
+  id          String        @id @default(cuid())
+  userId      String
+  title       String
+  sql         String        @db.Text
+  engine      SqlEngineType @default(POSTGRESQL)
+  datasetSlug String        @default("ecommerce")
+  folder      String        @default("General")
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, engine])
+}
+
+model Bookmark {
+  id         String             @id @default(cuid())
+  userId     String
+  targetType BookmarkTargetType
+  targetId   String
+  createdAt  DateTime           @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, targetType, targetId])
+  @@index([userId])
+}
+
+model UserActivity {
+  id              String   @id @default(cuid())
+  userId          String
+  dateKey         String
+  actionsCount    Int      @default(0)
+  solvedCount     Int      @default(0)
+  practiceMinutes Int      @default(0)
+  xpEarned        Int      @default(0)
+  updatedAt       DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dateKey])
+  @@index([userId, dateKey])
+}
+
+model UserMistakeStat {
+  id              String   @id @default(cuid())
+  userId          String
+  mistakeCategory String
+  topicTag        String
+  occurrences     Int      @default(1)
+  lastOccurredAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mistakeCategory, topicTag])
+  @@index([userId])
+}
+
+model QuestionReport {
+  id          String       @id @default(cuid())
+  userId      String
+  challengeId String
+  reason      String
+  details     String       @db.Text
+  status      ReportStatus @default(OPEN)
+  createdAt   DateTime     @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([challengeId])
+}

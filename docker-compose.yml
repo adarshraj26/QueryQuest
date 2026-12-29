@@ -1,0 +1,32 @@
+services:
+  postgres-app:
+    image: postgres:17-alpine
+    container_name: queryquest_app_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: queryquest
+    ports:
+      - "5433:5432"
+    volumes:
+      - qq_pg_data:/var/lib/postgresql/data
+
+  mysql-sandbox:
+    image: mysql:8.0
+    container_name: queryquest_mysql_sandbox
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: qq_root_password
+      MYSQL_USER: qq_sandbox
+      MYSQL_PASSWORD: qq_sandbox_password
+      MYSQL_DATABASE: sandbox_init
+    command: --default-authentication-plugin=mysql_native_password --max-execution-time=3000
+    ports:
+      - "3307:3306"
+    volumes:
+      - qq_mysql_data:/var/lib/mysql
+
+volumes:
+  qq_pg_data:
+  qq_mysql_data:

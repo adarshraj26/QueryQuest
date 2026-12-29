@@ -1,0 +1,334 @@
+@import "tailwindcss";
+
+:root {
+  --bg-main: #0b0d12;
+  --bg-sidebar: #10131b;
+  --bg-card: #151a24;
+  --bg-card-hover: #1a2130;
+  --bg-editor: #0d1117;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #f3f5f9;
+  --text-secondary: #9aa4b8;
+  --text-muted: #687389;
+  --accent-primary: #8b5cf6;
+  --accent-primary-hover: #7c3aed;
+  --accent-primary-ink: #c4b5fd;
+  --accent-secondary: #22d3ee;
+  --accent-secondary-ink: #67e8f9;
+  --accent-success: #22c55e;
+  --accent-error: #f87171;
+  --accent-warning: #f59e0b;
+}
+
+@theme inline {
+  --color-background: var(--bg-main);
+  --color-foreground: var(--text-primary);
+  --color-sidebar: var(--bg-sidebar);
+  --color-card: var(--bg-card);
+  --color-editor: var(--bg-editor);
+  --color-primary: var(--accent-primary);
+  --color-secondary: var(--accent-secondary);
+  --color-success: var(--accent-success);
+  --color-error: var(--accent-error);
+  --color-warning: var(--accent-warning);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-handwritten: var(--font-caveat), cursive;
+  --font-editorial: var(--font-serif-editorial), Georgia, serif;
+}
+
+* {
+  border-color: var(--border-subtle);
+}
+
+html,
+body {
+  background-color: var(--bg-main);
+  background-image:
+    radial-gradient(ellipse 70% 38% at 25% 0%, color-mix(in srgb, var(--accent-primary) 11%, transparent), transparent),
+    radial-gradient(ellipse 55% 32% at 85% 4%, color-mix(in srgb, var(--accent-secondary) 8%, transparent), transparent);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  color-scheme: dark;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Custom slim dark scrollbars for IDE feel */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.qq-active-sql-line {
+  background: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+  border-left: 3px solid var(--accent-secondary);
+}
+
+.qq-active-sql-glyph {
+  background: var(--accent-secondary);
+  width: 4px !important;
+  margin-left: 2px;
+  border-radius: 2px;
+}
+
+/* Theme-Synced Architectural Drafting Grid Canvas (for Visual SQL Flow Studio) */
+.qq-drafting-grid {
+  background-color: var(--bg-main);
+  background-image:
+    radial-gradient(ellipse 65% 45% at 15% 10%, color-mix(in srgb, var(--accent-primary) 9%, transparent), transparent),
+    radial-gradient(ellipse 55% 40% at 88% 85%, color-mix(in srgb, var(--accent-secondary) 8%, transparent), transparent),
+    linear-gradient(to right, color-mix(in srgb, var(--text-muted) 13%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--text-muted) 13%, transparent) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+  color: var(--text-primary);
+}
+
+.qq-drafting-plain {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+}
+
+@keyframes qq-dash-march {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+.qq-marching-dash {
+  animation: qq-dash-march 0.85s linear infinite;
+}
+
+@keyframes qq-sonar-pulse {
+  0% {
+    r: 4px;
+    opacity: 0.9;
+  }
+  100% {
+    r: 15px;
+    opacity: 0;
+  }
+}
+
+.qq-sonar-ring {
+  animation: qq-sonar-pulse 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Circular Theme-Switch Wave Reveal (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Magnetic Button Sheen Glint */
+@keyframes qq-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.qq-sheen-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.qq-sheen-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.qq-sheen-btn:hover::after {
+  animation: qq-sheen 0.72s ease-out;
+}
+
+/* JOIN Weld Flash */
+@keyframes qq-weld-flash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 22px 4px rgba(34, 197, 94, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+  }
+}
+
+.qq-weld-flash {
+  animation: qq-weld-flash 0.85s ease-out;
+}
+
+/* Streak Rising Ember Spark */
+@keyframes qq-ember-rise {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-20px) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.qq-ember {
+  animation: qq-ember-rise 1.4s ease-out infinite;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.36);
+}
+
+/* Multi-theme surface and accent synchronization */
+html[data-theme] .bg-\[\#0B0D12\],
+html[data-theme] .bg-\[\#0B0D12\]\/90 {
+  background-color: var(--bg-main) !important;
+}
+
+html[data-theme] .bg-\[\#10131B\],
+html[data-theme] .bg-\[\#10131B\]\/60,
+html[data-theme] .bg-\[\#10131B\]\/80,
+html[data-theme] .bg-\[\#10131B\]\/90,
+html[data-theme] .bg-\[\#10131B\]\/95 {
+  background-color: var(--bg-sidebar) !important;
+}
+
+html[data-theme] .bg-\[\#151A24\],
+html[data-theme] .bg-\[\#151A24\]\/60,
+html[data-theme] .bg-\[\#151A24\]\/70,
+html[data-theme] .bg-\[\#151A24\]\/80,
+html[data-theme] .bg-\[\#1E2534\],
+html[data-theme] .bg-\[\#1A2130\] {
+  background-color: var(--bg-card) !important;
+}
+
+html[data-theme] .bg-\[\#0D1117\],
+html[data-theme] .bg-\[\#0D1117\]\/60,
+html[data-theme] .bg-\[\#0D1117\]\/70,
+html[data-theme] .bg-\[\#0D1117\]\/80,
+html[data-theme] .bg-\[\#0D1117\]\/90 {
+  background-color: var(--bg-editor) !important;
+}
+
+html[data-theme] .bg-\[\#8B5CF6\] {
+  background-color: var(--accent-primary) !important;
+}
+
+html[data-theme] .hover\:bg-\[\#7C3AED\]:hover {
+  background-color: var(--accent-primary-hover) !important;
+}
+
+html[data-theme] .text-\[\#8B5CF6\] {
+  color: var(--accent-primary) !important;
+}
+
+html[data-theme] .text-\[\#C4B5FD\],
+html[data-theme] .text-\[\#DDD6FE\],
+html[data-theme] .text-\[\#A78BFA\] {
+  color: var(--accent-primary-ink) !important;
+}
+
+html[data-theme] .text-\[\#67E8F9\],
+html[data-theme] .text-\[\#7DD3FC\],
+html[data-theme] .text-\[\#22D3EE\] {
+  color: var(--accent-secondary-ink) !important;
+}
+
+/* Light mode contrast & border overrides */
+html[data-color-mode="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.22);
+}
+
+html[data-color-mode="light"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.36);
+}
+
+html[data-color-mode="light"] .text-white:not(.bg-\[\#8B5CF6\]):not([class*="bg-[#22C55E]"]) {
+  color: var(--text-primary) !important;
+}
+
+html[data-color-mode="light"] .bg-\[\#8B5CF6\].text-white,
+html[data-color-mode="light"] .bg-\[\#8B5CF6\] .text-white,
+html[data-color-mode="light"] button.bg-\[\#8B5CF6\] {
+  color: #ffffff !important;
+}
+
+html[data-color-mode="light"] .text-\[\#F3F5F9\],
+html[data-color-mode="light"] .text-\[\#E2E8F0\],
+html[data-color-mode="light"] .text-\[\#CBD5E1\] {
+  color: var(--text-primary) !important;
+}
+
+html[data-color-mode="light"] .text-\[\#9AA4B8\],
+html[data-color-mode="light"] .text-\[\#94A3B8\] {
+  color: var(--text-secondary) !important;
+}
+
+html[data-color-mode="light"] .text-\[\#687389\],
+html[data-color-mode="light"] .text-\[\#7A869F\] {
+  color: var(--text-muted) !important;
+}
+
+html[data-color-mode="light"] .text-\[\#4ADE80\],
+html[data-color-mode="light"] .text-\[\#86EFAC\],
+html[data-color-mode="light"] .text-\[\#DCFCE7\] {
+  color: #15803d !important;
+}
+
+html[data-color-mode="light"] .text-\[\#FDE68A\],
+html[data-color-mode="light"] .text-\[\#FBBF24\],
+html[data-color-mode="light"] .text-\[\#FDBA74\] {
+  color: #b45309 !important;
+}
+
+html[data-color-mode="light"] .text-\[\#F87171\],
+html[data-color-mode="light"] .text-\[\#FCA5A5\] {
+  color: #b91c1c !important;
+}
+
+html[data-color-mode="light"] [class*="border-white/"] {
+  border-color: var(--border-subtle) !important;
+}
+
+html[data-color-mode="light"] [class*="bg-white/\[0\.0"] {
+  background-color: rgba(15, 23, 42, 0.04) !important;
+}
+
+html[data-color-mode="light"] [class*="hover:bg-white/"]:hover {
+  background-color: rgba(15, 23, 42, 0.07) !important;
+}
+
+html[data-color-mode="light"] .hover\:text-white:hover:not(.bg-\[\#8B5CF6\]) {
+  color: var(--text-primary) !important;
+}
