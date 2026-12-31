@@ -14,6 +14,7 @@ import {
   BookOpenCheck,
   Briefcase,
   Bug,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
@@ -39,8 +40,6 @@ import {
   Terminal,
   TrendingUp,
   User,
-  Volume2,
-  VolumeX,
   X,
   Zap,
 } from "lucide-react";
@@ -50,10 +49,8 @@ import {
   triggerGuidedTour,
   type TourStep,
 } from "@/components/onboarding/GuidedTour";
-import { isSoundEnabled, playStepClick, setSoundEnabled } from "@/lib/sound-fx";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { GlobalSearchDialog } from "@/components/layout/GlobalSearchDialog";
 import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import {
@@ -64,7 +61,6 @@ import {
   InteractiveConstellationBg,
   ScrollProgressRibbon,
 } from "@/components/vfx/AmbientCinemaVfx";
-import { SoundEqualizerPulse } from "@/components/vfx/GameFeelVfx";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -183,193 +179,280 @@ export function AppShell({
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [cheatOpen, setCheatOpen] = React.useState(false);
-  const [soundOn, setSoundOn] = React.useState(false);
+  const [navFilter, setNavFilter] = React.useState("");
+  const [closedGroups, setClosedGroups] = React.useState<Record<string, boolean>>({});
 
-  React.useEffect(() => {
-    const id = requestAnimationFrame(() => setSoundOn(isSoundEnabled()));
-    const handler = (e: Event) => {
-      setSoundOn(Boolean((e as CustomEvent<boolean>).detail));
-    };
-    window.addEventListener("queryquest-sound-change", handler);
-    return () => {
-      cancelAnimationFrame(id);
-      window.removeEventListener("queryquest-sound-change", handler);
-    };
-  }, []);
-
-  const toggleSound = () => {
-    const next = !soundOn;
-    setSoundEnabled(next);
-    setSoundOn(next);
-    if (next) playStepClick();
+  const toggleGroup = (heading: string) => {
+    setClosedGroups((prev) => ({ ...prev, [heading]: !prev[heading] }));
   };
 
   const isAdmin = session?.user?.role === "ADMIN";
 
-  const sidebarContent = (isMobile = false) => (
-    <div className="flex h-full flex-col bg-[#10131B] border-r border-white/[0.08]">
-      <div className="flex h-14 items-center justify-between px-4 border-b border-white/[0.08]">
-        <Link href="/" className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#8B5CF6]/20 border border-[#8B5CF6]/40 text-[#C4B5FD]">
-            <Database className="h-4 w-4" />
-          </div>
-          {(!collapsed || isMobile) && (
-            <span className="truncate text-base font-semibold tracking-tight text-white">
-              Query<span className="text-[#8B5CF6]">Quest</span>
-            </span>
-          )}
-        </Link>
-        {!isMobile ? (
-          <button
-            onClick={() => setCollapsed((c) => !c)}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="hidden lg:flex h-7 w-7 items-center justify-center rounded-md text-[#9AA4B8] hover:bg-white/[0.06] hover:text-white cursor-pointer"
-          >
-            {collapsed ? (
-              <ChevronRight className="h-4 w-4" />
-            ) : (
-              <ChevronLeft className="h-4 w-4" />
-            )}
-          </button>
-        ) : (
-          <button
-            onClick={() => setMobileOpen(false)}
-            aria-label="Close navigation menu"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#9AA4B8] hover:bg-white/[0.06] hover:text-white cursor-pointer"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        )}
-      </div>
+  const sidebarContent = (isMobile = false) => {
+    const q = navFilter.trim().toLowerCase();
+    const isExpanded = !collapsed || isMobile;
 
-      <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.heading}>
-            {(!collapsed || isMobile) && (
-              <div className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#687389]">
-                {group.heading}
+    return (
+      <div
+        className={cn(
+          "qq-glaze-sidebar flex h-full flex-col overflow-hidden",
+          isMobile ? "rounded-r-[24px]" : "rounded-[24px]"
+        )}
+      >
+        {/* Brand Header */}
+        <div
+          className={cn(
+            "flex shrink-0 items-center",
+            isExpanded
+              ? "h-16 justify-between px-4"
+              : "flex-col justify-center gap-2.5 py-3.5 px-2"
+          )}
+        >
+          <Link href="/" className="flex items-center gap-2.5 min-w-0">
+            {isExpanded ? (
+              <span className="qq-glaze-wordmark text-[22px] leading-none text-white">
+                QueryQuest<span className="qq-glaze-wordmark-dot" />
+              </span>
+            ) : (
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#FF5512] text-white shadow-sm shadow-[#FF5512]/40">
+                <Database className="h-4 w-4 text-white" />
               </div>
             )}
-            <nav className="space-y-0.5">
-              {group.items.map((item) => {
-                const active =
-                  pathname === item.href ||
-                  (item.href !== "/" && pathname.startsWith(item.href + "/"));
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => {
-                      if (isMobile) setMobileOpen(false);
-                    }}
-                    title={collapsed && !isMobile ? item.label : undefined}
-                    className={cn(
-                      "relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors",
-                      active
-                        ? "text-white"
-                        : "text-[#9AA4B8] hover:bg-white/[0.05] hover:text-[#F3F5F9] border border-transparent",
-                      collapsed && !isMobile && "justify-center px-0"
-                    )}
+          </Link>
+          {!isMobile ? (
+            <button
+              onClick={() => setCollapsed((c) => !c)}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className="qq-glaze-pill-control hidden lg:flex h-7 w-7 items-center justify-center !rounded-full cursor-pointer"
+            >
+              {collapsed ? (
+                <ChevronRight className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronLeft className="h-3.5 w-3.5" />
+              )}
+            </button>
+          ) : (
+            <button
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close navigation menu"
+              className="qq-glaze-pill-control flex h-8 w-8 items-center justify-center !rounded-full cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Inline Quick-Jump Filter (when expanded) */}
+        {isExpanded && (
+          <div className="px-3 pb-3">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-45" />
+              <input
+                value={navFilter}
+                onChange={(e) => setNavFilter(e.target.value)}
+                placeholder="Filter menu..."
+                aria-label="Filter navigation menu"
+                className="h-8 w-full rounded-full border border-black/[0.08] dark:border-white/[0.09] bg-black/[0.035] dark:bg-white/[0.04] pl-8 pr-7 text-xs placeholder:opacity-55 focus:outline-none focus:ring-1 focus:ring-[#FF5512]/60"
+                style={{ color: "var(--text-primary)" }}
+              />
+              {navFilter && (
+                <button
+                  type="button"
+                  onClick={() => setNavFilter("")}
+                  aria-label="Clear menu filter"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-50 hover:opacity-100 cursor-pointer"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Nav Groups (Collapsible + Whisper Scrollbar + Monochrome-first Icons) */}
+        <div className="qq-sidebar-scroll flex-1 overflow-y-auto px-2.5 pb-3 space-y-4">
+          {NAV_GROUPS.map((group) => {
+            const visibleItems = q
+              ? group.items.filter((it) => it.label.toLowerCase().includes(q))
+              : group.items;
+            if (visibleItems.length === 0) return null;
+            const isClosed = !q && Boolean(closedGroups[group.heading]);
+
+            return (
+              <div key={group.heading} className="space-y-1">
+                {isExpanded && (
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.heading)}
+                    className="flex w-full items-center justify-between px-2.5 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#687389] hover:text-[#9AA4B8] transition-colors cursor-pointer"
                   >
-                    {active && (
-                      <motion.span
-                        layoutId={isMobile ? "sidebar-active-mobile" : "sidebar-active-desktop"}
-                        transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                        className="absolute inset-0 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 pointer-events-none"
-                      />
-                    )}
-                    <Icon
+                    <span className="flex items-center gap-1.5">
+                      {group.heading}
+                      <span className="font-mono text-[9px] opacity-55">
+                        {visibleItems.length}
+                      </span>
+                    </span>
+                    <ChevronDown
                       className={cn(
-                        "relative z-10 h-4 w-4 shrink-0 transition-transform",
-                        item.iconColor ?? (active ? "text-[#C4B5FD]" : "text-[#7A869F]")
+                        "h-3 w-3 opacity-60 transition-transform duration-200",
+                        isClosed && "-rotate-90"
                       )}
                     />
-                    {(!collapsed || isMobile) && (
-                      <>
-                        <span className="relative z-10 truncate flex-1">{item.label}</span>
-                        {item.badge && (
-                          <Badge variant="cyan" className="relative z-10 text-[10px] px-1.5 py-0">
-                            {item.badge}
-                          </Badge>
-                        )}
-                      </>
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-        ))}
+                  </button>
+                )}
 
-        {isAdmin && (
-          <div>
-            {(!collapsed || isMobile) && (
-              <div className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#F59E0B]">
-                ADMIN
+                {(!isClosed || !isExpanded) && (
+                  <nav className="space-y-0.5">
+                    {visibleItems.map((item) => {
+                      const active =
+                        pathname === item.href ||
+                        (item.href !== "/" && pathname.startsWith(item.href + "/"));
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => {
+                            if (isMobile) setMobileOpen(false);
+                          }}
+                          title={!isExpanded ? item.label : undefined}
+                          className={cn(
+                            "group relative flex items-center gap-2.5 rounded-2xl px-2.5 py-2 text-[13px] font-medium transition-all",
+                            active
+                              ? "qq-glaze-nav-active-label text-white"
+                              : "text-[#8E98AC] hover:bg-black/[0.045] dark:hover:bg-white/[0.05] hover:text-[#F3F5F9]",
+                            !isExpanded && "justify-center px-0"
+                          )}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId={isMobile ? "sidebar-active-mobile" : "sidebar-active-desktop"}
+                              transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                              className="qq-glaze-nav-active absolute inset-0 rounded-2xl pointer-events-none"
+                            />
+                          )}
+                          <span
+                            className={cn(
+                              "relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl transition-colors",
+                              active
+                                ? "bg-white/15 text-white"
+                                : "bg-black/[0.03] dark:bg-white/[0.04] text-[#7E89A0] group-hover:bg-white/[0.08] group-hover:text-white"
+                            )}
+                          >
+                            <Icon
+                              className={cn(
+                                "h-3.5 w-3.5",
+                                active && "text-white"
+                              )}
+                            />
+                          </span>
+                          {isExpanded && (
+                            <>
+                              <span
+                                className={cn(
+                                  "relative z-10 truncate flex-1",
+                                  active && "qq-glaze-nav-active-label font-semibold"
+                                )}
+                              >
+                                {item.label}
+                              </span>
+                              {item.badge && (
+                                <span
+                                  className={cn(
+                                    "relative z-10 rounded-full px-2 py-0.5 text-[9.5px] font-mono font-semibold",
+                                    active
+                                      ? "bg-white/20 text-white"
+                                      : "bg-black/[0.05] dark:bg-white/[0.07] text-[#8E98AC]"
+                                  )}
+                                >
+                                  {item.badge}
+                                </span>
+                              )}
+                            </>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </nav>
+                )}
               </div>
-            )}
-            <Link
-              href="/admin"
+            );
+          })}
+
+          {isAdmin && (!q || "admin console".includes(q)) && (
+            <div className="space-y-1">
+              {isExpanded && (
+                <div className="px-2.5 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F59E0B]">
+                  ADMIN
+                </div>
+              )}
+              <Link
+                href="/admin"
+                className={cn(
+                  "flex items-center gap-2.5 rounded-2xl px-2.5 py-2 text-[13px] font-medium transition-colors",
+                  pathname.startsWith("/admin")
+                    ? "bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/30"
+                    : "text-[#8E98AC] hover:bg-white/[0.05] hover:text-[#F3F5F9]",
+                  !isExpanded && "justify-center px-0"
+                )}
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B]/15 text-[#F59E0B]">
+                  <Shield className="h-3.5 w-3.5" />
+                </span>
+                {isExpanded && <span>Admin Console</span>}
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {/* Sleek Floating Profile Card Footer */}
+        <div className="shrink-0 p-2.5">
+          {session?.user ? (
+            <div
               className={cn(
-                "flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors",
-                pathname.startsWith("/admin")
-                  ? "bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/30"
-                  : "text-[#9AA4B8] hover:bg-white/[0.05] hover:text-[#F3F5F9] border border-transparent",
-                collapsed && !isMobile && "justify-center px-0"
+                "flex items-center gap-2.5 rounded-2xl border border-black/[0.07] dark:border-white/[0.08] bg-black/[0.03] dark:bg-white/[0.035] p-2.5",
+                !isExpanded && "justify-center p-1.5"
               )}
             >
-              <Shield className="h-4 w-4 shrink-0 text-[#F59E0B]" />
-              {(!collapsed || isMobile) && <span>Admin Console</span>}
-            </Link>
-          </div>
-        )}
-      </div>
-
-      <div className="border-t border-white/[0.08] p-3">
-        {session?.user ? (
-          <div className={cn("flex items-center gap-2.5", collapsed && !isMobile && "justify-center")}>
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#8B5CF6]/20 border border-[#8B5CF6]/40 text-xs font-semibold text-[#C4B5FD]">
-              {(session.user.name ?? session.user.email ?? "U")[0].toUpperCase()}
-            </div>
-            {(!collapsed || isMobile) && (
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-medium text-[#F3F5F9]">
-                  {session.user.name || "SQL Explorer"}
-                </p>
-                <p className="truncate text-[11px] text-[#687389]">
-                  {session.user.email}
-                </p>
+              <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF5512] to-[#FF8B42] text-xs font-bold text-white shadow-sm">
+                {(session.user.name ?? session.user.email ?? "U")[0].toUpperCase()}
+                <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#10131b]" />
               </div>
-            )}
-          </div>
-        ) : (
-          <Button
-            asChild
-            size="sm"
-            className="w-full"
-          >
-            <Link href="/auth/signin">
-              <LogIn className="h-3.5 w-3.5" />
-              {(!collapsed || isMobile) && <span>Sign In</span>}
-            </Link>
-          </Button>
-        )}
+              {isExpanded && (
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-semibold" style={{ color: "var(--text-primary)" }}>
+                    {session.user.name || "SQL Explorer"}
+                  </p>
+                  <p className="truncate text-[10.5px] text-[#687389]">
+                    {session.user.email}
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Button asChild size="sm" className="w-full rounded-xl">
+              <Link href="/auth/signin">
+                <LogIn className="h-3.5 w-3.5" />
+                {isExpanded && <span>Sign In</span>}
+              </Link>
+            </Button>
+          )}
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
-    <div className="relative flex min-h-screen bg-[#0B0D12] text-[#F3F5F9]">
+    <div className="qq-glaze-shell relative flex min-h-screen bg-[#0B0D12] text-[#F3F5F9]">
       <ScrollProgressRibbon />
       <InteractiveConstellationBg />
       <AmbientMotionBackdrop />
-      {/* Desktop Sidebar */}
+      {/* Desktop Floating Glass Dock Sidebar */}
       <aside
         data-tour="nav-sidebar"
         className={cn(
-          "hidden lg:block shrink-0 transition-all duration-200 sticky top-0 h-screen",
-          collapsed ? "w-[68px]" : "w-64"
+          "hidden lg:block shrink-0 transition-all duration-200 sticky top-0 h-screen p-2.5",
+          collapsed ? "w-[88px]" : "w-[276px]"
         )}
       >
         {sidebarContent(false)}
@@ -390,25 +473,25 @@ export function AppShell({
 
       {/* Main Content */}
       <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0B0D12]/90 px-4 backdrop-blur-md">
+        <header className="qq-glaze-topbar sticky top-0 z-30 flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] bg-[#151A24] text-[#9AA4B8] hover:text-white lg:hidden cursor-pointer"
+              className="qq-glaze-pill-control flex h-9 w-9 items-center justify-center lg:hidden cursor-pointer"
             >
               <Menu className="h-4 w-4" />
             </button>
             <button
               data-tour="global-search"
               onClick={() => setSearchOpen(true)}
-              className="flex h-9 w-56 sm:w-72 items-center justify-between rounded-lg border border-white/[0.08] bg-[#151A24] px-3 text-xs text-[#9AA4B8] hover:border-white/[0.18] hover:text-[#F3F5F9] cursor-pointer transition-colors"
+              className="qq-glaze-pill-control flex h-9 w-56 sm:w-80 items-center justify-between px-3 text-xs cursor-pointer"
             >
-              <span className="flex items-center gap-2 truncate">
+              <span className="flex items-center gap-2 truncate opacity-80">
                 <Search className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">Search lessons, challenges, cases...</span>
               </span>
-              <kbd className="hidden sm:inline rounded border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 text-[10px] font-mono">
+              <kbd className="hidden sm:inline rounded-md border border-current/15 px-1.5 py-0.5 text-[10px] font-mono opacity-75">
                 Ctrl K
               </kbd>
             </button>
@@ -417,26 +500,12 @@ export function AppShell({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={toggleSound}
-              aria-label={soundOn ? "Mute UI sound effects" : "Enable UI sound effects"}
-              title={soundOn ? "Sound Effects: On" : "Sound Effects: Off"}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-[#151A24] text-[#9AA4B8] hover:text-white cursor-pointer transition-colors"
-            >
-              {soundOn ? (
-                <Volume2 className="h-3.5 w-3.5 text-[#22D3EE]" />
-              ) : (
-                <VolumeX className="h-3.5 w-3.5" />
-              )}
-            </button>
-            <SoundEqualizerPulse />
-            <button
-              type="button"
               data-tour="cheat-sheet"
               onClick={() => setCheatOpen(true)}
-              className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#151A24] px-2.5 py-1.5 text-xs font-medium text-[#CBD5E1] hover:text-white cursor-pointer transition-colors"
+              className="qq-glaze-pill-control hidden md:inline-flex h-9 items-center gap-1.5 px-3 text-xs font-medium cursor-pointer"
               title="Open PostgreSQL vs MySQL Cheat Sheet"
             >
-              <BookOpenCheck className="h-3.5 w-3.5 text-[#FBBF24]" />
+              <BookOpenCheck className="h-3.5 w-3.5 text-[#F59E0B]" />
               <span>Cheat Sheet</span>
             </button>
             <button
@@ -450,10 +519,10 @@ export function AppShell({
                       : "app"
                 )
               }
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#151A24] px-2.5 py-1.5 text-xs font-medium text-[#CBD5E1] hover:text-white cursor-pointer transition-colors"
+              className="qq-glaze-pill-control hidden sm:inline-flex h-9 items-center gap-1.5 px-3 text-xs font-medium cursor-pointer"
               title="Start interactive walkthrough"
             >
-              <Compass className="h-3.5 w-3.5 text-[#22D3EE]" />
+              <Compass className="h-3.5 w-3.5 text-[#0EA5E9]" />
               <span className="hidden lg:inline">Tour</span>
             </button>
             <div data-tour="theme-switcher">
@@ -462,17 +531,17 @@ export function AppShell({
             <Link
               data-tour="playground-cta"
               href="/playground"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#22D3EE]/30 bg-[#22D3EE]/10 px-2.5 py-1.5 text-xs font-medium text-[#67E8F9] hover:bg-[#22D3EE]/20 transition-colors"
+              className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#FF5512] px-3.5 text-xs font-medium text-white hover:bg-[#FF6A2F] transition-colors shadow-sm shadow-[#FF5512]/25"
             >
-              <Terminal className="h-3.5 w-3.5" />
-              <span>Playground</span>
+              <Terminal className="h-3.5 w-3.5 text-white" />
+              <span className="text-white">Playground</span>
             </Link>
 
             {session?.user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-[#151A24] px-2.5 py-1.5 text-xs font-medium hover:border-white/[0.18] cursor-pointer">
-                    <User className="h-3.5 w-3.5 text-[#C4B5FD]" />
+                  <button className="qq-glaze-pill-control flex h-9 items-center gap-2 px-3 text-xs font-medium cursor-pointer">
+                    <User className="h-3.5 w-3.5 text-[#FF5512]" />
                     <span className="hidden sm:inline max-w-[120px] truncate">
                       {session.user.name || session.user.email}
                     </span>

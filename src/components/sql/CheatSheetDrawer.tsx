@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BookOpenCheck, Check, Copy, Search, X } from "lucide-react";
+import { BookOpenCheck, Check, Copy, Search, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import { playStepClick } from "@/lib/sound-fx";
 
@@ -74,15 +74,15 @@ const CHEAT_ENTRIES: CheatEntry[] = [
   {
     category: "Dates",
     title: "Truncate / Format Dates",
-    pg: "SELECT DATE_TRUNC('month', created_at), TO_CHAR(created_at, 'YYYY-MM')\nFROM orders;",
-    mysql: "SELECT DATE_FORMAT(created_at, '%Y-%m-01'), DATE_FORMAT(created_at, '%Y-%m')\nFROM orders;",
+    pg: "SELECT DATE_TRUNC('month', created_at),\n  TO_CHAR(created_at, 'YYYY-MM')\nFROM orders;",
+    mysql: "SELECT DATE_FORMAT(created_at, '%Y-%m-01'),\n  DATE_FORMAT(created_at, '%Y-%m')\nFROM orders;",
     note: "Common interview pattern for monthly cohort and growth charts.",
   },
   {
     category: "Write / Upsert",
     title: "Insert or Update (Upsert)",
-    pg: "INSERT INTO tags (id, label) VALUES (1, 'sql')\nON CONFLICT (id) DO UPDATE SET label = EXCLUDED.label;",
-    mysql: "INSERT INTO tags (id, label) VALUES (1, 'sql')\nON DUPLICATE KEY UPDATE label = VALUES(label);",
+    pg: "INSERT INTO tags (id, label) VALUES (1, 'sql')\nON CONFLICT (id) DO UPDATE\n  SET label = EXCLUDED.label;",
+    mysql: "INSERT INTO tags (id, label) VALUES (1, 'sql')\nON DUPLICATE KEY UPDATE\n  label = VALUES(label);",
     note: "PostgreSQL also supports RETURNING * after INSERT/UPDATE/DELETE.",
   },
 ];
@@ -94,11 +94,23 @@ interface CheatSheetDrawerProps {
   onClose: () => void;
 }
 
+type DialectMode = "both" | "postgresql" | "mysql";
+
 export function CheatSheetDrawer({ open, onClose }: CheatSheetDrawerProps) {
   const [query, setQuery] = React.useState("");
   const [category, setCategory] = React.useState("All");
-  const [dialect, setDialect] = React.useState<"postgresql" | "mysql">("postgresql");
-  const [copiedIdx, setCopiedIdx] = React.useState<number | null>(null);
+  const [dialect, setDialect] = React.useState<DialectMode>("both");
+  const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
+
+  // Close cleanly with Escape key
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
   const filtered = CHEAT_ENTRIES.filter((entry) => {
     const matchCat = category === "All" || entry.category === category;
@@ -113,163 +125,289 @@ export function CheatSheetDrawer({ open, onClose }: CheatSheetDrawerProps) {
     return matchCat && matchQ;
   });
 
-  const handleCopy = async (sql: string, idx: number) => {
+  const handleCopy = async (sql: string, key: string) => {
     await navigator.clipboard.writeText(sql);
-    setCopiedIdx(idx);
+    setCopiedKey(key);
     playStepClick();
     toast.success("Snippet copied to clipboard");
-    setTimeout(() => setCopiedIdx(null), 1500);
+    setTimeout(() => setCopiedKey(null), 1500);
   };
 
   return (
     <AnimatePresence>
       {open && (
-        <>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
+          {/* Frosted backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.24, ease: "easeOut" }}
             onClick={onClose}
-            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-black/60 backdrop-blur-md"
           />
-          <motion.aside
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", stiffness: 360, damping: 34 }}
-            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l bg-[#10131B] shadow-2xl"
-            style={{ borderColor: "var(--border-strong)" }}
+
+          {/* Floating Glaze Command Deck Overlay with Liquid Clip-Path + Scale Morph Reveal */}
+          <motion.section
+            role="dialog"
+            aria-modal="true"
+            aria-label="SQL Cheat Sheet"
+            initial={{
+              opacity: 0,
+              scale: 0.92,
+              y: 28,
+              clipPath: "inset(8% 6% 12% 6% round 36px)",
+            }}
+            animate={{
+              opacity: 1,
+              scale: 1,
+              y: 0,
+              clipPath: "inset(0% 0% 0% 0% round 28px)",
+            }}
+            exit={{
+              opacity: 0,
+              scale: 0.94,
+              y: 18,
+              clipPath: "inset(6% 6% 10% 6% round 32px)",
+            }}
+            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+            className="qq-glaze-dark-panel relative z-10 flex w-full max-w-4xl max-h-[88vh] flex-col overflow-hidden !rounded-[28px] border border-white/12 shadow-2xl"
           >
+            {/* Subtle ambient aurora bloom */}
             <div
-              className="flex items-center justify-between border-b px-4 py-3.5"
-              style={{ borderColor: "var(--border-subtle)" }}
-            >
-              <div className="flex items-center gap-2">
-                <BookOpenCheck className="h-5 w-5 text-[#22D3EE]" />
+              className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-25 blur-3xl"
+              style={{ background: "radial-gradient(circle, #ff5512 0%, #2b59ff 65%, transparent 100%)" }}
+            />
+
+            {/* Header */}
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 sm:px-6 py-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FF5512]/20 border border-[#FF5512]/35 text-[#FF5512]">
+                  <BookOpenCheck className="h-5 w-5" />
+                </span>
                 <div>
-                  <h2 className="text-sm font-bold text-white">SQL Cheat Sheet</h2>
-                  <p className="text-[11px] text-[#9AA4B8]">
-                    PostgreSQL vs MySQL 8.0 quick reference
+                  <h2 className="text-lg font-medium tracking-[-0.02em] text-white flex items-center gap-2">
+                    SQL Reference Deck
+                    <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+                      {filtered.length} snippets
+                    </span>
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Compare PostgreSQL &amp; MySQL 8.0 idioms side by side
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-lg p-1.5 text-[#9AA4B8] hover:bg-white/[0.06] hover:text-white cursor-pointer"
-                aria-label="Close cheat sheet"
-              >
-                <X className="h-4 w-4" />
-              </button>
+
+              <div className="flex items-center gap-2">
+                <span className="hidden sm:inline-flex rounded-lg border border-white/10 bg-white/5 px-2 py-1 font-mono text-[10px] text-slate-400">
+                  ESC to close
+                </span>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close cheat sheet"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 hover:bg-white/15 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
-            <div className="border-b p-3 space-y-2.5" style={{ borderColor: "var(--border-subtle)" }}>
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#687389]" />
+            {/* Search + Dialect Mode Switch + Category Strip */}
+            <div className="relative z-10 border-b border-white/10 px-5 sm:px-6 py-3.5 space-y-3 bg-white/[0.02]">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="relative flex-1 min-w-[200px]">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                   <input
+                    autoFocus
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search JOIN, LAG, COALESCE..."
-                    className="w-full rounded-lg border bg-[#0D1117] py-1.5 pl-8 pr-3 text-xs text-white focus:outline-none focus:ring-1 focus:ring-[#8B5CF6]"
-                    style={{ borderColor: "var(--border-subtle)" }}
+                    placeholder="Search JOIN, LAG, COALESCE, upsert..."
+                    className="h-9 w-full rounded-full border border-white/10 bg-black/30 pl-10 pr-4 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-[#FF5512]/70"
                   />
                 </div>
-                <div
-                  className="inline-flex rounded-lg border bg-[#0D1117] p-0.5 text-[11px]"
-                  style={{ borderColor: "var(--border-subtle)" }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setDialect("postgresql")}
-                    className={`rounded-md px-2 py-1 font-semibold cursor-pointer ${
-                      dialect === "postgresql"
-                        ? "bg-[#8B5CF6] text-white"
-                        : "text-[#9AA4B8] hover:text-white"
-                    }`}
-                  >
-                    PG
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDialect("mysql")}
-                    className={`rounded-md px-2 py-1 font-semibold cursor-pointer ${
-                      dialect === "mysql"
-                        ? "bg-[#F59E0B] text-[#0B0D12]"
-                        : "text-[#9AA4B8] hover:text-white"
-                    }`}
-                  >
-                    MySQL
-                  </button>
+
+                {/* 3-Way Dialect Toggle */}
+                <div className="inline-flex rounded-full border border-white/10 bg-black/30 p-1 text-[11px] font-semibold">
+                  {(
+                    [
+                      { id: "both", label: "Side-by-Side" },
+                      { id: "postgresql", label: "PG" },
+                      { id: "mysql", label: "MySQL" },
+                    ] as Array<{ id: DialectMode; label: string }>
+                  ).map((d) => {
+                    const active = dialect === d.id;
+                    return (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => setDialect(d.id)}
+                        className="relative rounded-full px-3 py-1 transition-colors cursor-pointer"
+                        style={{ color: active ? "#FFFFFF" : "#94A3B8" }}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="cheat-dialect-pill"
+                            transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                            className="absolute inset-0 rounded-full bg-[#FF5512]"
+                          />
+                        )}
+                        <span className="relative z-10">{d.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
-                {CATEGORIES.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setCategory(cat)}
-                    className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-medium cursor-pointer border transition-colors ${
-                      category === cat
-                        ? "border-[#22D3EE]/50 bg-[#22D3EE]/15 text-[#67E8F9]"
-                        : "border-white/[0.08] bg-[#151A24] text-[#9AA4B8] hover:text-white"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {CATEGORIES.map((cat) => {
+                  const active = category === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCategory(cat)}
+                      className="shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium border transition-colors cursor-pointer"
+                      style={
+                        active
+                          ? {
+                              backgroundColor: "#FFFFFF",
+                              borderColor: "#FFFFFF",
+                              color: "#111418",
+                            }
+                          : {
+                              backgroundColor: "rgba(255,255,255,0.04)",
+                              borderColor: "rgba(255,255,255,0.1)",
+                              color: "#CBD5E1",
+                            }
+                      }
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
-              {filtered.map((item, idx) => {
-                const snippet = dialect === "postgresql" ? item.pg : item.mysql;
-                return (
-                  <div
-                    key={item.title}
-                    className="rounded-xl border bg-[#151A24] p-3 space-y-2"
-                    style={{ borderColor: "var(--border-subtle)" }}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-[#22D3EE]">
-                          {item.category}
-                        </span>
-                        <h3 className="text-xs font-bold text-white">{item.title}</h3>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(snippet, idx)}
-                        className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10.5px] font-medium text-[#CBD5E1] hover:text-white cursor-pointer"
-                        style={{
-                          borderColor: "var(--border-subtle)",
-                          backgroundColor: "var(--bg-editor)",
-                        }}
+            {/* Snippet Cards Grid */}
+            <div className="qq-sidebar-scroll relative z-10 flex-1 overflow-y-auto p-5 sm:p-6">
+              {filtered.length === 0 ? (
+                <div className="py-14 text-center space-y-2">
+                  <Sparkles className="h-5 w-5 text-[#FF5512] mx-auto opacity-75" />
+                  <p className="text-sm text-slate-300">
+                    No snippets match &ldquo;{query}&rdquo;.
+                  </p>
+                </div>
+              ) : (
+                <div className={dialect === "both" ? "space-y-3.5" : "grid gap-3.5 md:grid-cols-2"}>
+                  {filtered.map((item, idx) => {
+                    const isIdentical = item.pg === item.mysql;
+                    return (
+                      <motion.div
+                        key={item.title}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.28, delay: Math.min(idx * 0.03, 0.22), ease: "easeOut" }}
+                        className="rounded-[20px] border border-white/10 bg-white/[0.035] p-4 space-y-3 hover:border-white/20 transition-colors"
                       >
-                        {copiedIdx === idx ? (
-                          <Check className="h-3 w-3 text-[#4ADE80]" />
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            <span className="rounded-full bg-[#FF5512]/15 border border-[#FF5512]/30 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#FFB18A]">
+                              {item.category}
+                            </span>
+                            <h3 className="text-sm font-medium tracking-tight text-white">
+                              {item.title}
+                            </h3>
+                          </div>
+                          {dialect === "both" && isIdentical && (
+                            <span className="rounded-full bg-emerald-500/15 border border-emerald-500/25 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
+                              Identical syntax
+                            </span>
+                          )}
+                        </div>
+
+                        {dialect === "both" && !isIdentical ? (
+                          <div className="grid gap-2.5 sm:grid-cols-2">
+                            {(
+                              [
+                                { label: "PostgreSQL", sql: item.pg, key: `${item.title}-pg`, dot: "#38BDF8" },
+                                { label: "MySQL 8.0", sql: item.mysql, key: `${item.title}-my`, dot: "#FF5512" },
+                              ] as const
+                            ).map((col) => (
+                              <div
+                                key={col.key}
+                                className="overflow-hidden rounded-2xl border border-white/10 bg-[#090c12]"
+                              >
+                                <div className="flex items-center justify-between border-b border-white/[0.07] px-3 py-1.5">
+                                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-slate-300">
+                                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: col.dot }} />
+                                    {col.label}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopy(col.sql, col.key)}
+                                    className="inline-flex items-center gap-1 text-[10px] text-slate-400 hover:text-white cursor-pointer"
+                                  >
+                                    {copiedKey === col.key ? (
+                                      <Check className="h-3 w-3 text-emerald-400" />
+                                    ) : (
+                                      <Copy className="h-3 w-3" />
+                                    )}
+                                    {copiedKey === col.key ? "Copied" : "Copy"}
+                                  </button>
+                                </div>
+                                <pre className="overflow-x-auto p-3 font-mono text-[11px] leading-relaxed text-slate-200">
+                                  <code>{col.sql}</code>
+                                </pre>
+                              </div>
+                            ))}
+                          </div>
                         ) : (
-                          <Copy className="h-3 w-3" />
+                          (() => {
+                            const activeSql = dialect === "mysql" ? item.mysql : item.pg;
+                            const key = `${item.title}-${dialect}`;
+                            const dotColor = dialect === "mysql" ? "#FF5512" : "#38BDF8";
+                            return (
+                              <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#090c12]">
+                                <div className="flex items-center justify-between border-b border-white/[0.07] px-3 py-1.5">
+                                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-slate-300">
+                                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: dotColor }} />
+                                    {dialect === "mysql"
+                                      ? "MySQL 8.0"
+                                      : isIdentical && dialect === "both"
+                                      ? "PostgreSQL & MySQL 8.0"
+                                      : "PostgreSQL"}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopy(activeSql, key)}
+                                    className="inline-flex items-center gap-1 text-[10px] text-slate-400 hover:text-white cursor-pointer"
+                                  >
+                                    {copiedKey === key ? (
+                                      <Check className="h-3 w-3 text-emerald-400" />
+                                    ) : (
+                                      <Copy className="h-3 w-3" />
+                                    )}
+                                    {copiedKey === key ? "Copied" : "Copy"}
+                                  </button>
+                                </div>
+                                <pre className="overflow-x-auto p-3 font-mono text-[11px] leading-relaxed text-slate-200">
+                                  <code>{activeSql}</code>
+                                </pre>
+                              </div>
+                            );
+                          })()
                         )}
-                        {copiedIdx === idx ? "Copied" : "Copy"}
-                      </button>
-                    </div>
-                    <pre className="overflow-x-auto rounded-lg bg-[#0D1117] p-2.5 font-mono text-[11px] leading-relaxed text-[#E2E8F0]">
-                      <code>{snippet}</code>
-                    </pre>
-                    <p className="text-[11px] text-[#9AA4B8]">{item.note}</p>
-                  </div>
-                );
-              })}
-              {filtered.length === 0 && (
-                <p className="py-10 text-center text-xs text-[#9AA4B8]">
-                  No snippets match &ldquo;{query}&rdquo;.
-                </p>
+
+                        <p className="text-[11.5px] leading-relaxed text-slate-400">{item.note}</p>
+                      </motion.div>
+                    );
+                  })}
+                </div>
               )}
             </div>
-          </motion.aside>
-        </>
+          </motion.section>
+        </div>
       )}
     </AnimatePresence>
   );

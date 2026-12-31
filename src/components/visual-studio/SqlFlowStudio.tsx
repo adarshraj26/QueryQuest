@@ -11,6 +11,7 @@ import {
   BookOpen,
   Building2,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Code2,
@@ -27,6 +28,7 @@ import {
   Plus,
   RotateCcw,
   Scan,
+  Search,
   Sparkles,
   Star,
   Table2,
@@ -140,6 +142,27 @@ function SqlFlowStudioInner({
   const [fxEnabled, setFxEnabled] = React.useState(true);
   const [explodeOpen, setExplodeOpen] = React.useState(false);
   const [curtainOpen, setCurtainOpen] = React.useState(false);
+  const [pickerOpen, setPickerOpen] = React.useState(false);
+  const [pickerQuery, setPickerQuery] = React.useState("");
+  const pickerRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (!pickerOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setPickerOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPickerOpen(false);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [pickerOpen]);
   const [stepIndex, setStepIndex] = React.useState(0);
   const [playing, setPlaying] = React.useState(false);
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
@@ -494,42 +517,190 @@ function SqlFlowStudioInner({
         color: "var(--text-primary)",
       }}
     >
-      {/* Top Story Switcher Bar */}
-      {stories && stories.length > 1 && onSelectStory && (
-        <div
-          className="flex flex-wrap items-center gap-2 border-b px-3.5 py-2.5"
-          style={{
-            borderColor: "var(--border-subtle)",
-            backgroundColor: "var(--bg-sidebar)",
-          }}
-        >
-          <span
-            className="text-[11px] font-semibold uppercase tracking-wider mr-1"
-            style={{ color: "var(--text-muted)" }}
+      {/* Compact Single-Row Story Switcher Bar (Searchable Dropdown + Prev/Next + Scroll Strip) */}
+      {stories && stories.length > 1 && onSelectStory && (() => {
+        const curIdx = stories.findIndex((s) => s.id === story.id);
+        const prevStory = curIdx > 0 ? stories[curIdx - 1] : null;
+        const nextStory = curIdx >= 0 && curIdx < stories.length - 1 ? stories[curIdx + 1] : null;
+        const q = pickerQuery.trim().toLowerCase();
+        const filteredStories = q
+          ? stories.filter(
+              (s) =>
+                s.title.toLowerCase().includes(q) ||
+                s.moduleLabel.toLowerCase().includes(q)
+            )
+          : stories;
+        const grouped = new Map<string, VisualStory[]>();
+        for (const s of filteredStories) {
+          const list = grouped.get(s.moduleLabel) ?? [];
+          list.push(s);
+          grouped.set(s.moduleLabel, list);
+        }
+
+        return (
+          <div
+            className="relative z-40 flex items-center gap-2 border-b px-3 py-2"
+            style={{
+              borderColor: "var(--border-subtle)",
+              backgroundColor: "var(--bg-sidebar)",
+            }}
           >
-            Visual Lessons:
-          </span>
-          {stories.map((s) => {
-            const active = s.id === story.id;
-            return (
+            {/* Prev / Searchable Dropdown / Next */}
+            <div ref={pickerRef} className="relative flex items-center gap-1 shrink-0">
               <button
-                key={s.id}
                 type="button"
-                onClick={() => onSelectStory(s.id)}
-                className="rounded-full px-3 py-1 text-[11px] font-semibold transition-all cursor-pointer border"
+                disabled={!prevStory}
+                onClick={() => prevStory && onSelectStory(prevStory.id)}
+                title={prevStory ? `Previous: ${prevStory.title}` : "First lesson"}
+                aria-label="Previous visual lesson"
+                className="flex h-8 w-8 items-center justify-center rounded-xl border transition-colors disabled:opacity-35 cursor-pointer"
                 style={{
-                  backgroundColor: active ? primary : "var(--bg-card)",
-                  borderColor: active ? primary : "var(--border-subtle)",
-                  color: active ? "#FFFFFF" : "var(--text-secondary)",
-                  boxShadow: active ? `0 2px 10px ${shadowPrimary}` : undefined,
+                  backgroundColor: "var(--bg-card)",
+                  borderColor: "var(--border-subtle)",
+                  color: "var(--text-secondary)",
                 }}
               >
-                {s.title}
+                <ChevronLeft className="h-4 w-4" />
               </button>
-            );
-          })}
-        </div>
-      )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setPickerOpen((o) => !o);
+                  setPickerQuery("");
+                }}
+                className="flex h-8 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer max-w-[260px]"
+                style={{
+                  backgroundColor: pickerOpen ? primary : "var(--bg-card)",
+                  borderColor: pickerOpen ? primary : "var(--border-strong)",
+                  color: pickerOpen ? "#FFFFFF" : "var(--text-primary)",
+                  boxShadow: pickerOpen ? `0 4px 16px ${shadowPrimary}` : undefined,
+                }}
+              >
+                <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-85" />
+                <span className="truncate">{story.title}</span>
+                <span
+                  className="font-mono text-[10px] px-1.5 py-0.5 rounded-full shrink-0"
+                  style={{
+                    backgroundColor: pickerOpen ? "rgba(255,255,255,0.2)" : "rgba(127,127,127,0.16)",
+                  }}
+                >
+                  {curIdx + 1}/{stories.length}
+                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 shrink-0 transition-transform ${pickerOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+
+              <button
+                type="button"
+                disabled={!nextStory}
+                onClick={() => nextStory && onSelectStory(nextStory.id)}
+                title={nextStory ? `Next: ${nextStory.title}` : "Last lesson"}
+                aria-label="Next visual lesson"
+                className="flex h-8 w-8 items-center justify-center rounded-xl border transition-colors disabled:opacity-35 cursor-pointer"
+                style={{
+                  backgroundColor: "var(--bg-card)",
+                  borderColor: "var(--border-subtle)",
+                  color: "var(--text-secondary)",
+                }}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+
+              {/* Floating Searchable Grouped Dropdown */}
+              {pickerOpen && (
+                <div
+                  className="absolute left-0 top-10 z-50 w-[340px] sm:w-[400px] max-h-[420px] flex flex-col rounded-2xl border shadow-2xl overflow-hidden"
+                  style={{
+                    backgroundColor: "var(--bg-card)",
+                    borderColor: "var(--border-strong)",
+                  }}
+                >
+                  <div className="p-2.5 border-b" style={{ borderColor: "var(--border-subtle)" }}>
+                    <div className="relative">
+                      <Search className="h-3.5 w-3.5 absolute left-3 top-1/2 -translate-y-1/2 opacity-50" />
+                      <input
+                        autoFocus
+                        value={pickerQuery}
+                        onChange={(e) => setPickerQuery(e.target.value)}
+                        placeholder={`Search ${stories.length} visual lessons...`}
+                        className="h-8 w-full rounded-xl border pl-8 pr-3 text-xs focus:outline-none"
+                        style={{
+                          backgroundColor: "var(--bg-editor)",
+                          borderColor: "var(--border-subtle)",
+                          color: "var(--text-primary)",
+                        }}
+                      />
+                    </div>
+                  </div>
+                  <div className="overflow-y-auto p-2 space-y-3">
+                    {filteredStories.length === 0 ? (
+                      <p className="py-6 text-center text-xs opacity-60">No matching lessons.</p>
+                    ) : (
+                      Array.from(grouped.entries()).map(([modLabel, items]) => (
+                        <div key={modLabel} className="space-y-1">
+                          <p
+                            className="px-2.5 font-mono text-[10px] font-bold uppercase tracking-wider"
+                            style={{ color: "var(--text-muted)" }}
+                          >
+                            {modLabel}
+                          </p>
+                          {items.map((item) => {
+                            const active = item.id === story.id;
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => {
+                                  onSelectStory(item.id);
+                                  setPickerOpen(false);
+                                }}
+                                className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium transition-colors cursor-pointer"
+                                style={{
+                                  backgroundColor: active ? primarySoft : "transparent",
+                                  color: active ? primary : "var(--text-primary)",
+                                }}
+                              >
+                                <span className="truncate">{item.title}</span>
+                                {active && <Check className="h-3.5 w-3.5 shrink-0" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <span className="hidden md:block h-5 w-px opacity-15 shrink-0 bg-current" aria-hidden="true" />
+
+            {/* Single-Line Scrollable Quick Pills (never wraps!) */}
+            <div className="hidden md:flex items-center gap-1.5 overflow-x-auto flex-nowrap min-w-0 flex-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {stories.map((s) => {
+                const active = s.id === story.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => onSelectStory(s.id)}
+                    className="shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold transition-all cursor-pointer border"
+                    style={{
+                      backgroundColor: active ? primary : "var(--bg-card)",
+                      borderColor: active ? primary : "var(--border-subtle)",
+                      color: active ? "#FFFFFF" : "var(--text-secondary)",
+                    }}
+                  >
+                    {s.title}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Main Split Workspace: Interactive Canvas (Left) + Narrative & Result Set (Right) */}
       <div

@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import {
+  Archivo_Black,
   Caveat,
   Instrument_Serif,
   Inter,
+  Inter_Tight,
   JetBrains_Mono,
+  Kaushan_Script,
+  Michroma,
+  Syncopate,
+  Unbounded,
 } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
@@ -11,6 +17,42 @@ import { AppProviders } from "@/components/providers/AppProviders";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+});
+
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+});
+
+const kaushanScript = Kaushan_Script({
+  variable: "--font-kaushan-script",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+const unbounded = Unbounded({
+  variable: "--font-unbounded",
+  subsets: ["latin"],
+  weight: "700",
+});
+
+const syncopate = Syncopate({
+  variable: "--font-syncopate",
+  subsets: ["latin"],
+  weight: "700",
+});
+
+const michroma = Michroma({
+  variable: "--font-michroma",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+const archivoBlack = Archivo_Black({
+  variable: "--font-archivo-black",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -51,7 +93,7 @@ export default function RootLayout({
       data-theme="midnight-violet"
       data-color-mode="dark"
       suppressHydrationWarning
-      className={`${inter.variable} ${jetbrainsMono.variable} ${caveat.variable} ${instrumentSerif.variable} dark h-full antialiased`}
+      className={`${inter.variable} ${interTight.variable} ${kaushanScript.variable} ${unbounded.variable} ${syncopate.variable} ${michroma.variable} ${archivoBlack.variable} ${jetbrainsMono.variable} ${caveat.variable} ${instrumentSerif.variable} dark h-full antialiased`}
     >
       <head>
         <script

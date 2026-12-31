@@ -21,14 +21,13 @@ function getAudioContext(): AudioContext | null {
 }
 
 export function isSoundEnabled(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.localStorage.getItem(SOUND_KEY) === "true";
+  return false;
 }
 
 export function setSoundEnabled(enabled: boolean): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(SOUND_KEY, enabled ? "true" : "false");
-  window.dispatchEvent(new CustomEvent("queryquest-sound-change", { detail: enabled }));
+  window.localStorage.setItem(SOUND_KEY, "false");
+  void enabled;
 }
 
 function playTone(
@@ -39,29 +38,13 @@ function playTone(
   type: OscillatorType = "sine",
   delaySec = 0
 ) {
-  if (!isSoundEnabled()) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("queryquest-sound-play"));
-  }
-
-  const now = ctx.currentTime + delaySec;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freqStart, now);
-  osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + durationSec);
-
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + durationSec + 0.02);
+  void freqStart;
+  void freqEnd;
+  void durationSec;
+  void gainPeak;
+  void type;
+  void delaySec;
+  void getAudioContext;
 }
 
 /** Crisp tactile tick for stepping through flow diagrams or timeline pills. */

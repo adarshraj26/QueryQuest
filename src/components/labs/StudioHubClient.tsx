@@ -54,14 +54,16 @@ export function StudioHubClient({
 
   return (
     <div className="space-y-5">
-      <div className="space-y-2">
+      <div className="qq-glaze-dark-panel p-6 sm:p-7 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white flex items-center gap-2">
-              <Layers className="h-6 w-6 text-[#22D3EE]" />
+          <div className="space-y-1">
+            <h1 className="text-2xl sm:text-4xl font-medium tracking-[-0.03em] text-white flex items-center gap-2.5">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FF5512]/20 border border-[#FF5512]/30 text-[#FF5512]">
+                <Layers className="h-5 w-5" />
+              </span>
               QueryQuest Studio
             </h1>
-            <p className="text-sm text-[#9AA4B8]">
+            <p className="text-sm text-slate-300">
               One unified environment connecting learning, simulators, query autopsy, optimization, incidents, and Query DNA.
             </p>
           </div>
@@ -79,7 +81,7 @@ export function StudioHubClient({
         />
       </div>
 
-      {/* Unified Tab Strip */}
+      {/* Unified Glaze Pill Tab Strip */}
       <div className="flex flex-wrap gap-2">
         {TABS.map((t) => {
           const Icon = t.icon;
@@ -89,12 +91,11 @@ export function StudioHubClient({
               key={t.id}
               type="button"
               onClick={() => setActive(t.id)}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer"
-              style={{
-                borderColor: isAct ? t.color : "var(--border-subtle)",
-                backgroundColor: isAct ? `${t.color}1C` : "var(--bg-card)",
-                color: isAct ? t.color : "var(--text-secondary)",
-              }}
+              className={
+                isAct
+                  ? "inline-flex items-center gap-1.5 rounded-full bg-[#FF5512] px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-[#FF5512]/25 transition-all cursor-pointer"
+                  : "qq-glaze-pill-control inline-flex items-center gap-1.5 !rounded-full px-4 py-2 text-xs font-medium cursor-pointer"
+              }
             >
               <Icon className="h-3.5 w-3.5" />
               {t.label}

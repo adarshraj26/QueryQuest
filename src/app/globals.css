@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./glaze-app.css";
 
 :root {
   --bg-main: #0b0d12;
@@ -274,8 +275,55 @@ html[data-color-mode="light"] ::-webkit-scrollbar-thumb:hover {
   background: rgba(15, 23, 42, 0.36);
 }
 
-html[data-color-mode="light"] .text-white:not(.bg-\[\#8B5CF6\]):not([class*="bg-[#22C55E]"]) {
+html[data-color-mode="light"] .text-white:where(:not(.bg-\[\#8B5CF6\]):not([class*="bg-[#22C55E]"]):not([class*="bg-[#FF5512]"]):not([class*="bg-[#ff5512]"]):not([class*="bg-[#16191f]"]):not(.qq-glaze-nav-active-label):not(.keep-white)) {
   color: var(--text-primary) !important;
+}
+
+/* Preserve crisp white typography inside intentionally dark Glaze contrast panels during Light Mode */
+html[data-color-mode="light"] .qq-glaze-dark-panel .text-white,
+html[data-color-mode="light"] .gd-panel .text-white,
+html[data-color-mode="light"] [data-dark-panel="true"] .text-white,
+html[data-color-mode="light"] [data-dark-panel="true"] .text-slate-200,
+html[data-color-mode="light"] [data-dark-panel="true"] .text-slate-300,
+html[data-color-mode="light"] .qq-glaze-dark-panel .text-slate-200,
+html[data-color-mode="light"] .qq-glaze-dark-panel .text-slate-300,
+html[data-color-mode="light"] .gd-panel .text-slate-300 {
+  color: #f4f7fb !important;
+}
+
+html[data-color-mode="light"] .qq-glaze-dark-panel .text-slate-400,
+html[data-color-mode="light"] .gd-panel .text-slate-400,
+html[data-color-mode="light"] [data-dark-panel="true"] .text-slate-400 {
+  color: #9aa4b8 !important;
+}
+
+html[data-color-mode="light"] .qq-glaze-dark-panel [class*="border-white/"],
+html[data-color-mode="light"] .gd-panel [class*="border-white/"],
+html[data-color-mode="light"] [data-dark-panel="true"] [class*="border-white/"] {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-color-mode="light"] .qq-glaze-dark-panel [class*="bg-white/"],
+html[data-color-mode="light"] .gd-panel [class*="bg-white/"],
+html[data-color-mode="light"] [data-dark-panel="true"] [class*="bg-white/"] {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-color-mode="light"] .qq-glaze-dark-panel .text-white,
+html[data-color-mode="light"] .qq-glaze-dark-panel h1,
+html[data-color-mode="light"] .qq-glaze-dark-panel h2,
+html[data-color-mode="light"] .qq-glaze-dark-panel h3,
+html[data-color-mode="light"] [data-dark-panel="true"] h1,
+html[data-color-mode="light"] [data-dark-panel="true"] h2,
+html[data-color-mode="light"] [data-dark-panel="true"] h3 {
+  color: #ffffff !important;
+}
+
+html[data-color-mode="light"] .bg-\[\#FF5512\],
+html[data-color-mode="light"] .bg-\[\#FF5512\] *,
+html[data-color-mode="light"] .bg-\[\#ff5512\],
+html[data-color-mode="light"] .bg-\[\#ff5512\] * {
+  color: #ffffff !important;
 }
 
 html[data-color-mode="light"] .bg-\[\#8B5CF6\].text-white,

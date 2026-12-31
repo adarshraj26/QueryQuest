@@ -1,0 +1,238 @@
+/* Scoped Glaze Design System for QueryQuest Dashboard */
+
+.gd-root {
+  --gd-surface: #ffffff;
+  --gd-surface-muted: #eef3f9;
+  --gd-surface-hover: #e6edf6;
+  --gd-ink: #111418;
+  --gd-ink-2: #4b5565;
+  --gd-ink-muted: #768196;
+  --gd-border: rgba(17, 20, 24, 0.08);
+  --gd-border-strong: rgba(17, 20, 24, 0.14);
+  --gd-panel: #12151b;
+  --gd-panel-border: rgba(255, 255, 255, 0.08);
+  --gd-chip-bg: #16191f;
+  --gd-chip-fg: #fafafa;
+  --gd-chip-hover: #2b3140;
+  --gd-accent: #ff5512;
+  --gd-accent-soft: rgba(255, 85, 18, 0.12);
+  --gd-cobalt: #2244ff;
+  --gd-cobalt-soft: rgba(34, 68, 255, 0.1);
+  --gd-sky: #0ea5e9;
+  --gd-sky-soft: rgba(14, 165, 233, 0.12);
+  --gd-emerald: #10b981;
+  --gd-emerald-soft: rgba(16, 185, 129, 0.12);
+  --gd-shadow: 0 18px 40px -28px rgba(24, 38, 72, 0.22);
+  --gd-panel-shadow:
+    0 28px 56px -24px rgba(24, 38, 78, 0.34),
+    0 4px 12px rgba(17, 24, 39, 0.16);
+  --gd-chart-grid: rgba(17, 20, 24, 0.07);
+  --gd-chart-axis: #768196;
+  --gd-tooltip-bg: #12151b;
+  --gd-tooltip-fg: #f4f7fb;
+
+  font-family: var(--font-inter-tight), var(--font-inter), system-ui, sans-serif;
+  color: var(--gd-ink);
+}
+
+html[data-color-mode="dark"] .gd-root {
+  --gd-surface: var(--bg-card, #151a24);
+  --gd-surface-muted: var(--bg-editor, #0d1117);
+  --gd-surface-hover: var(--bg-card-hover, #1a2130);
+  --gd-ink: var(--text-primary, #f3f5f9);
+  --gd-ink-2: var(--text-secondary, #9aa4b8);
+  --gd-ink-muted: var(--text-muted, #687389);
+  --gd-border: rgba(255, 255, 255, 0.09);
+  --gd-border-strong: rgba(255, 255, 255, 0.16);
+  --gd-panel: #0e1118;
+  --gd-panel-border: rgba(255, 255, 255, 0.1);
+  --gd-chip-bg: #f3f5f9;
+  --gd-chip-fg: #111418;
+  --gd-chip-hover: #dbe3ee;
+  --gd-accent: #ff5512;
+  --gd-accent-soft: rgba(255, 85, 18, 0.16);
+  --gd-cobalt: #5c7cff;
+  --gd-cobalt-soft: rgba(92, 124, 255, 0.16);
+  --gd-sky: #38bdf8;
+  --gd-sky-soft: rgba(56, 189, 248, 0.14);
+  --gd-emerald: #34d399;
+  --gd-emerald-soft: rgba(52, 211, 153, 0.14);
+  --gd-shadow: 0 22px 46px -30px rgba(0, 0, 0, 0.65);
+  --gd-panel-shadow:
+    0 32px 64px -26px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+  --gd-chart-grid: rgba(255, 255, 255, 0.07);
+  --gd-chart-axis: #8d97a8;
+  --gd-tooltip-bg: #1a2130;
+  --gd-tooltip-fg: #f3f5f9;
+}
+
+.gd-card {
+  background: var(--gd-surface);
+  border: 1px solid var(--gd-border);
+  border-radius: 26px;
+  box-shadow: var(--gd-shadow);
+  color: var(--gd-ink);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.gd-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: var(--gd-border-strong);
+}
+
+.gd-panel {
+  background: var(--gd-panel);
+  border: 1px solid var(--gd-panel-border);
+  border-radius: 30px;
+  box-shadow: var(--gd-panel-shadow);
+  color: #f4f7fb;
+}
+
+.gd-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: var(--gd-chip-bg);
+  color: var(--gd-chip-fg);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  transition: transform 0.26s cubic-bezier(0.3, 1.6, 0.5, 1), background-color 0.2s ease;
+}
+
+.gd-btn-primary:hover {
+  background: var(--gd-chip-hover);
+  transform: scale(1.02);
+}
+
+.gd-btn-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: #ff5512;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  transition: transform 0.26s cubic-bezier(0.3, 1.6, 0.5, 1), background-color 0.2s ease;
+}
+
+.gd-btn-accent:hover {
+  background: #ff692d;
+  transform: scale(1.02);
+}
+
+.gd-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 11px;
+  background: var(--gd-surface-muted);
+  border: 1px solid var(--gd-border);
+  color: var(--gd-ink);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.gd-btn-ghost:hover {
+  background: var(--gd-surface-hover);
+  border-color: var(--gd-border-strong);
+}
+
+.gd-pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+}
+
+.gd-squircle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  flex-shrink: 0;
+}
+
+.gd-row-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 16px;
+  padding: 12px 14px;
+  background: var(--gd-surface-muted);
+  border: 1px solid var(--gd-border);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.gd-row-item:hover {
+  background: var(--gd-surface-hover);
+  border-color: var(--gd-border-strong);
+  transform: translateX(2px);
+}
+
+.gd-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Glaze timeline-inspired level ruler track */
+.gd-level-track {
+  position: relative;
+  height: 10px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: visible;
+}
+
+.gd-level-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3b6bff 0%, #ff5512 100%);
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gd-level-playhead {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ff5512;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 12px rgba(255, 85, 18, 0.7);
+  transition: left 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gd-meter-track {
+  height: 8px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--gd-surface-muted);
+  overflow: hidden;
+}
+
+.gd-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}

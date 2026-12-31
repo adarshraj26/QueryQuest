@@ -45,6 +45,7 @@ import { SchemaExplorer } from "./SchemaExplorer";
 import { ResultTable } from "./ResultTable";
 import { EngineSelector } from "./EngineSelector";
 import { GuidedTour, type TourStep } from "@/components/onboarding/GuidedTour";
+import "./glaze-playground.css";
 
 const PLAYGROUND_TOUR_STEPS: TourStep[] = [
   {
@@ -401,12 +402,12 @@ export function SqlPlaygroundWorkspace() {
   };
 
   const rightPanelContent = (
-    <div className="flex flex-col h-full min-h-0 bg-[#10131B]">
+    <div className="flex flex-col h-full min-h-0 bg-transparent">
       <Tabs defaultValue="saved" className="flex flex-col h-full min-h-0">
-        <div className="p-2.5 border-b border-white/[0.08]">
-          <TabsList className="w-full grid grid-cols-2">
-            <TabsTrigger value="saved">Saved Queries</TabsTrigger>
-            <TabsTrigger value="docs">Dialect Guide</TabsTrigger>
+        <div className="p-2.5 border-b border-white/[0.07]">
+          <TabsList className="w-full grid grid-cols-2 rounded-xl bg-black/20 p-1">
+            <TabsTrigger value="saved" className="rounded-lg text-xs">Saved Queries</TabsTrigger>
+            <TabsTrigger value="docs" className="rounded-lg text-xs">Dialect Guide</TabsTrigger>
           </TabsList>
         </div>
 
@@ -509,10 +510,10 @@ export function SqlPlaygroundWorkspace() {
   );
 
   return (
-    <div className="flex flex-col h-[calc(100vh-3.5rem)] min-h-[580px] bg-[#0B0D12]">
-      {/* Playground Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#10131B] px-3 py-2">
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="qq-pg-shell flex flex-col h-[calc(100vh-4rem)] min-h-[580px] p-2.5 gap-2.5">
+      {/* Futuristic Floating Command Deck Toolbar */}
+      <div className="qq-pg-deck flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <div data-tour="pg-engine">
             <EngineSelector
               engine={engine}
@@ -523,7 +524,7 @@ export function SqlPlaygroundWorkspace() {
           </div>
 
           <Select value={datasetSlug} onValueChange={handleDatasetChange}>
-            <SelectTrigger className="h-8 w-[200px] text-xs">
+            <SelectTrigger className="h-8 w-[200px] rounded-xl text-xs bg-white/[0.04] border-white/[0.1]">
               <SelectValue placeholder="Choose dataset" />
             </SelectTrigger>
             <SelectContent>
@@ -534,124 +535,143 @@ export function SqlPlaygroundWorkspace() {
               ))}
             </SelectContent>
           </Select>
+
+          <span className="hidden xl:inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] tracking-wider uppercase text-[#9AA4B8]">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                initError
+                  ? "bg-amber-400"
+                  : initializing
+                  ? "bg-sky-400 qq-pg-live-dot"
+                  : "bg-emerald-400 qq-pg-live-dot"
+              }`}
+            />
+            {initError ? "Offline" : initializing ? "Booting" : "Engine Live"}
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Button
+        <div className="flex flex-wrap items-center gap-2">
+          <button
             data-tour="pg-run"
-            size="sm"
+            type="button"
             onClick={handleRun}
             disabled={running || initializing}
-            className="h-8"
+            className="qq-pg-run-btn inline-flex h-8 items-center gap-1.5 rounded-full px-4 text-xs font-semibold disabled:opacity-50 cursor-pointer keep-white"
           >
-            <Play className="h-3.5 w-3.5" />
-            {running ? "Running..." : "Run"}
-          </Button>
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={handleFormat}
-            title="Format SQL (Ctrl/Cmd + Shift + F)"
-            className="h-8 hidden sm:inline-flex"
-          >
-            Format
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={handleOpenSave}
-            title="Save Query (Ctrl/Cmd + S)"
-            className="h-8"
-          >
-            <Save className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Save</span>
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={handleCopyQuery}
-            title="Copy Query"
-            className="h-8 hidden md:inline-flex"
-          >
-            <Copy className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={handleDuplicateTab}
-            title="Duplicate Tab"
-            className="h-8 hidden md:inline-flex"
-          >
-            <Files className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setAssistantOpen(true)}
-            title="Translate PG ↔ MySQL or Explain query in plain English"
-            className="h-8 text-[#C4B5FD] hover:text-white"
-          >
-            <ArrowLeftRight className="h-3.5 w-3.5" />
-            <span className="hidden xl:inline">Translate / Explain</span>
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setSchemaBuilderOpen(true)}
-            title="Visual CREATE TABLE Builder"
-            className="h-8 text-[#A78BFA] hover:text-white"
-          >
-            <Table2 className="h-3.5 w-3.5" />
-            <span className="hidden xl:inline">New Table</span>
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setCsvOpen(true)}
-            title="Import CSV as a queryable table"
-            className="h-8 text-[#67E8F9] hover:text-white"
-          >
-            <FileSpreadsheet className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Import CSV</span>
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setResetOpen(true)}
-            title="Reset dataset tables"
-            className="h-8 text-[#FBBF24] hover:text-[#FBBF24]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Reset DB</span>
-          </Button>
+            <Play className="h-3.5 w-3.5 fill-current" />
+            {running ? "Running..." : "Run Query"}
+          </button>
 
-          <div className="hidden lg:flex items-center gap-1 pl-1 border-l border-white/[0.08]">
+          <div className="qq-pg-tool-group">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={handleFormat}
+              title="Format SQL (Ctrl/Cmd + Shift + F)"
+              className="h-7 rounded-lg hidden sm:inline-flex text-xs"
+            >
+              Format
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={handleOpenSave}
+              title="Save Query (Ctrl/Cmd + S)"
+              className="h-7 rounded-lg text-xs"
+            >
+              <Save className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Save</span>
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={handleCopyQuery}
+              title="Copy Query"
+              className="h-7 w-7 p-0 rounded-lg hidden md:inline-flex"
+            >
+              <Copy className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={handleDuplicateTab}
+              title="Duplicate Tab"
+              className="h-7 w-7 p-0 rounded-lg hidden md:inline-flex"
+            >
+              <Files className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+
+          <div className="qq-pg-tool-group">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setAssistantOpen(true)}
+              title="Translate PG ↔ MySQL or Explain query in plain English"
+              className="h-7 rounded-lg text-xs text-[#C4B5FD] hover:text-white"
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5" />
+              <span className="hidden xl:inline">Translate / Explain</span>
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setSchemaBuilderOpen(true)}
+              title="Visual CREATE TABLE Builder"
+              className="h-7 rounded-lg text-xs text-[#A78BFA] hover:text-white"
+            >
+              <Table2 className="h-3.5 w-3.5" />
+              <span className="hidden xl:inline">New Table</span>
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setCsvOpen(true)}
+              title="Import CSV as a queryable table"
+              className="h-7 rounded-lg text-xs text-[#67E8F9] hover:text-white"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Import CSV</span>
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setResetOpen(true)}
+              title="Reset dataset tables"
+              className="h-7 rounded-lg text-xs text-[#FBBF24] hover:text-[#FBBF24]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Reset DB</span>
+            </Button>
+          </div>
+
+          <div className="hidden lg:flex qq-pg-tool-group">
             <Button
               size="icon"
               variant="ghost"
-              className="h-8 w-8"
+              className="h-7 w-7 rounded-lg"
               onClick={() => setShowLeft((v) => !v)}
               title="Toggle Schema Explorer"
             >
-              {showLeft ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
+              {showLeft ? <PanelLeftClose className="h-3.5 w-3.5" /> : <PanelLeftOpen className="h-3.5 w-3.5" />}
             </Button>
             <Button
               size="icon"
               variant="ghost"
-              className="h-8 w-8"
+              className="h-7 w-7 rounded-lg"
               onClick={() => setShowRight((v) => !v)}
               title="Toggle Reference & Saved Panel"
             >
-              {showRight ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
+              {showRight ? <PanelRightClose className="h-3.5 w-3.5" /> : <PanelRightOpen className="h-3.5 w-3.5" />}
             </Button>
             <Button
               size="icon"
               variant="ghost"
-              className="h-8 w-8"
+              className="h-7 w-7 rounded-lg"
               onClick={() => setMaximized((v) => !v)}
               title={maximized ? "Restore Panels" : "Maximize Editor"}
             >
-              {maximized ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+              {maximized ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
             </Button>
           </div>
         </div>
@@ -687,13 +707,13 @@ export function SqlPlaygroundWorkspace() {
         ))}
       </div>
 
-      {/* Desktop Resizable 3-Pane IDE */}
+      {/* Desktop Resizable 3-Pane Futuristic Cockpit */}
       <div className="hidden lg:flex flex-1 min-h-0">
-        <Group orientation="horizontal" className="flex-1">
+        <Group orientation="horizontal" className="flex-1 gap-2">
           {showLeft && !maximized && (
             <>
               <Panel defaultSize="21%" minSize="15%" maxSize="34%">
-                <div data-tour="pg-schema" className="h-full min-h-0">
+                <div data-tour="pg-schema" className="qq-pg-pane h-full min-h-0">
                   <SchemaExplorer
                     tables={tables}
                     loading={initializing}
@@ -709,20 +729,25 @@ export function SqlPlaygroundWorkspace() {
           )}
 
           <Panel minSize="35%">
-            <Group orientation="vertical">
+            <Group orientation="vertical" className="gap-2">
               <Panel defaultSize="56%" minSize="25%">
-                <div className="flex flex-col h-full min-h-0 bg-[#0D1117]">
-                  {/* Query Tabs Bar */}
-                  <div className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.08] bg-[#10131B] px-2 pt-1.5">
+                <div className="qq-pg-pane flex flex-col h-full min-h-0">
+                  {/* Futuristic Query Tabs Bar */}
+                  <div className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.07] bg-black/20 px-2.5 pt-2">
                     {tabs.map((tab) => (
                       <div
                         key={tab.id}
-                        className={`group flex items-center gap-2 rounded-t-lg border-x border-t px-3 py-1.5 text-xs font-mono transition-colors ${
+                        className={`group flex items-center gap-2 rounded-t-xl border-x border-t px-3.5 py-1.5 text-xs font-mono transition-all ${
                           tab.id === activeTab.id
-                            ? "border-white/[0.1] bg-[#0D1117] text-white"
-                            : "border-transparent text-[#9AA4B8] hover:text-white"
+                            ? "qq-pg-tab-active"
+                            : "border-transparent text-[#9AA4B8] hover:text-white hover:bg-white/[0.04]"
                         }`}
                       >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            tab.id === activeTab.id ? "bg-[#FF5512]" : "bg-white/20"
+                          }`}
+                        />
                         <button
                           type="button"
                           onClick={() => setActiveTabId(tab.id)}
@@ -746,7 +771,7 @@ export function SqlPlaygroundWorkspace() {
                       type="button"
                       onClick={handleAddTab}
                       title="New query tab"
-                      className="ml-1 rounded-md p-1 text-[#9AA4B8] hover:bg-white/[0.06] hover:text-white cursor-pointer"
+                      className="ml-1 rounded-lg p-1.5 text-[#9AA4B8] hover:bg-white/[0.06] hover:text-white cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
@@ -764,6 +789,26 @@ export function SqlPlaygroundWorkspace() {
                       errorMessage={result && !result.ok ? result.error?.message : null}
                     />
                   </div>
+
+                  {/* Sleek Editor Telemetry HUD Strip */}
+                  <div className="qq-pg-hud flex items-center justify-between px-3.5 py-1.5 gap-3 shrink-0">
+                    <div className="flex items-center gap-3 min-w-0 truncate">
+                      <span className="uppercase tracking-wider">{engine === "mysql" ? "MySQL 8.0" : "PostgreSQL"}</span>
+                      <span className="opacity-40">·</span>
+                      <span className="truncate">{datasetSlug}</span>
+                      <span className="opacity-40">·</span>
+                      <span>{tables.length} tables</span>
+                    </div>
+                    <div className="hidden sm:flex items-center gap-3 shrink-0">
+                      {result && result.ok && (
+                        <span className="text-emerald-400">
+                          {result.rowCount} rows · {result.executionTimeMs}ms
+                        </span>
+                      )}
+                      <span>Ctrl+Enter Run</span>
+                      <span>Ctrl+S Save</span>
+                    </div>
+                  </div>
                 </div>
               </Panel>
 
@@ -771,19 +816,19 @@ export function SqlPlaygroundWorkspace() {
                 <>
                   <ResizeHandle orientation="vertical" />
                   <Panel defaultSize="44%" minSize="18%">
-                    <Tabs defaultValue="results" className="flex flex-col h-full min-h-0 bg-[#0B0D12]" data-tour="pg-results">
-                      <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#10131B] px-3 py-1">
-                        <TabsList className="h-7 bg-transparent border-0 p-0 gap-2">
-                          <TabsTrigger value="results" className="h-6 px-2.5 text-xs">
+                    <Tabs defaultValue="results" className="qq-pg-pane flex flex-col h-full min-h-0" data-tour="pg-results">
+                      <div className="flex items-center justify-between border-b border-white/[0.07] bg-black/20 px-3 py-1.5">
+                        <TabsList className="h-7 bg-transparent border-0 p-0 gap-1.5">
+                          <TabsTrigger value="results" className="h-6 rounded-full px-3 text-xs data-[state=active]:bg-[#FF5512]/15 data-[state=active]:text-[#FF5512]">
                             Results
                           </TabsTrigger>
-                          <TabsTrigger value="chart" className="h-6 px-2.5 text-xs gap-1">
+                          <TabsTrigger value="chart" className="h-6 rounded-full px-3 text-xs gap-1 data-[state=active]:bg-[#FF5512]/15 data-[state=active]:text-[#FF5512]">
                             <BarChart3 className="h-3 w-3" /> Chart
                           </TabsTrigger>
-                          <TabsTrigger value="er" className="h-6 px-2.5 text-xs gap-1">
+                          <TabsTrigger value="er" className="h-6 rounded-full px-3 text-xs gap-1 data-[state=active]:bg-[#FF5512]/15 data-[state=active]:text-[#FF5512]">
                             <Link2 className="h-3 w-3" /> ER Diagram
                           </TabsTrigger>
-                          <TabsTrigger value="history" className="h-6 px-2.5 text-xs">
+                          <TabsTrigger value="history" className="h-6 rounded-full px-3 text-xs data-[state=active]:bg-[#FF5512]/15 data-[state=active]:text-[#FF5512]">
                             Session History ({history.length})
                           </TabsTrigger>
                         </TabsList>
@@ -866,7 +911,9 @@ export function SqlPlaygroundWorkspace() {
             <>
               <ResizeHandle orientation="horizontal" />
               <Panel defaultSize="22%" minSize="16%" maxSize="34%">
-                {rightPanelContent}
+                <div className="qq-pg-pane h-full min-h-0">
+                  {rightPanelContent}
+                </div>
               </Panel>
             </>
           )}

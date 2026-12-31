@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight, ListOrdered } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
@@ -72,32 +70,7 @@ export default async function ChallengesPage({
 
   return (
     <AppShell>
-      <div className="space-y-5">
-        <Link
-          href="/top-100"
-          className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#22D3EE]/30 bg-gradient-to-r from-[#8B5CF6]/12 via-[#22D3EE]/10 to-transparent px-4 py-3.5 transition-all hover:border-[#22D3EE]/55"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#22D3EE]/15 border border-[#22D3EE]/35 text-[#22D3EE]">
-              <ListOrdered className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-white flex items-center gap-2">
-                Top SQL 100 Study Plan
-                <span className="rounded-full bg-[#22D3EE]/15 px-2 py-0.5 text-[10px] font-mono font-semibold text-[#67E8F9]">
-                  By Command
-                </span>
-              </p>
-              <p className="text-xs text-[#9AA4B8] truncate">
-                100 curated coding challenges grouped into SELECT, WHERE, ORDER BY, JOIN, GROUP BY, EXISTS, CTE, and Window Functions.
-              </p>
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#67E8F9] group-hover:translate-x-0.5 transition-transform shrink-0">
-            Open Study Plan
-            <ArrowRight className="h-3.5 w-3.5" />
-          </span>
-        </Link>
+      <div className="space-y-5 pb-8">
         <ReviewQueueCard />
         <ChallengeCatalogClient
           challenges={items}
